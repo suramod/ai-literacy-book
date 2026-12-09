@@ -555,7 +555,7 @@ document.addEventListener("click",e=>{
 document.querySelectorAll(".dim").forEach(d=>d.addEventListener("click",closeSheets));
 $("#tocOpen").addEventListener("click",()=>$("#mtoc").classList.add("on"));
 function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));document.querySelectorAll(".ico").forEach(x=>x.setAttribute("aria-pressed","false"))}
-(()=>{let sx=0,sy=0,st=0;const v=$("#view");v.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});v.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<800&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&!e.target.closest("input,textarea,iframe,.cards,.tl,table,.tabs"))show(cur+(dx<0?1:-1),true)},{passive:true})})();
+(()=>{let sx=0,sy=0,st=0;const v=$("#view");v.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});v.addEventListener("touchend",e=>{if(document.body.classList.contains("fb"))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<800&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&!e.target.closest("input,textarea,iframe,.cards,.tl,table,.tabs"))show(cur+(dx<0?1:-1),true)},{passive:true})})();
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeSheets();return}
   if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$("#sheet").classList.contains("on"))return;
@@ -708,7 +708,7 @@ function buildFlipbook(){
   meas.remove();
   papers.forEach((d,i)=>{const n=d.querySelector(".no");if(n)n.textContent=i+1;d.classList.add(i%2?"left":"right");book.appendChild(d)});
   const pf=new St.PageFlip(book,{width:W,height:H,size:"stretch",minWidth:240,maxWidth:1000,minHeight:300,maxHeight:1500,showCover:true,usePortrait:true,mobileScrollSupport:true,maxShadowOpacity:.45,flippingTime:850,drawShadow:true,disableFlipByClick:true});
-  pf.loadFromHTML(papers);
+  pf.loadFromHTML(papers);{const st=pf.getSettings(),prog=fn=>(...a)=>{const o=st.disableFlipByClick;st.disableFlipByClick=false;try{return fn(...a)}finally{st.disableFlipByClick=o}};pf.flipPrev=prog(pf.flipPrev.bind(pf));pf.flip=prog(pf.flip.bind(pf))}
   try{if(pf.ui)pf.ui.checkTarget=t=>!(t.closest&&t.closest("a,button,summary,details,input,label,select,textarea,.xp,.vids,.card,.pf,.q"))}catch(e){}
   const zoom=()=>{let w=0;for(const p of papers){const x=p.offsetWidth;if(x>w)w=x}if(!w){try{w=pf.getRender().getRect().pageWidth}catch(e){}}if(w>0)stage.style.setProperty("--z",(w/W).toFixed(4))};
   const secOf=i=>{let s=0;secStart.forEach((st,k)=>{if(st<=i)s=k});return s};
