@@ -682,7 +682,7 @@ function buildFlipbook(){
   const embedded=window!==window.top,FULL_URL=location.href.split("#")[0];
   const goFull=()=>{const w=window.open(FULL_URL,"_blank");if(!w)location.href=FULL_URL};
   const fbFull=$("#fbFull");if(!embedded)fbFull.remove();else fbFull.addEventListener("click",goFull);
-  if(embedded&&innerHeight<430){const m=document.createElement("div");m.className="fbMini";m.innerHTML=`<div><b>AI literacy หน่วยที่ ${UNIT_NO}</b><span>หนังสือพลิกหน้า อ่านได้สะดวกที่สุดแบบเต็มจอ</span><button>📖 เปิดอ่านหนังสือแบบเต็มจอ</button></div>`;m.querySelector("button").addEventListener("click",goFull);document.body.appendChild(m)}
+  if(embedded){const m=document.createElement("div");m.className="fbMini";m.innerHTML=`<div><b>AI literacy หน่วยที่ ${UNIT_NO}</b><span>หนังสือพลิกหน้า อ่านได้สะดวกที่สุดแบบเต็มจอ</span><button>📖 เปิดอ่านหนังสือแบบเต็มจอ</button></div>`;m.querySelector("button").addEventListener("click",goFull);document.body.appendChild(m);const mini=()=>{m.style.display=innerHeight<430?"":"none"};mini();window.addEventListener("resize",mini)}
   stage.style.setProperty("--pw",W+"px");stage.style.setProperty("--ph",H+"px");
   const meas=document.createElement("div");meas.className="fbMeas";meas.style.setProperty("--pw",W+"px");meas.style.setProperty("--ph",H+"px");document.body.appendChild(meas);
   const papers=[],secStart=[];
