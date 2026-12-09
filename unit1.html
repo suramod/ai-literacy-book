@@ -174,14 +174,14 @@ td.num{text-align:right;white-space:nowrap}
 .mtoc a{display:block;padding:12px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 /* ---------- โหมดหนังสือพลิกหน้า (แบบ flipbook) ---------- */
 body.fb{background:#e6e8ec}
-body.fb .wrap{display:block;max-width:1200px;padding:14px 10px 8px}
+body.fb .wrap{display:block;max-width:none;padding:14px 10px 8px}
 body.fb .toc{display:none}
 body.fb .tocbtn{display:inline-block}
 #fbStage{position:relative;margin:0 auto}
 #fbBook{margin:0 auto}
 .fbMeas{position:absolute;left:-99999px;top:0;visibility:hidden}
 .paper{background:#fff;color:#14203a;overflow:hidden}
-.pz{width:var(--pw);height:var(--ph);zoom:var(--z,1);display:flex;flex-direction:column;background:#fff;
+.pz{width:var(--pw);height:var(--ph);transform:scale(var(--z,1));transform-origin:0 0;display:flex;flex-direction:column;background:#fff;
  --bg:#eef2f8;--paper:#fff;--ink:#14203a;--soft:#4a5873;--blue:#1557d6;--line:#d9e1ee;--tint:#eaf2ff;--ok:#0f8a4b;--bad:#c2362b;color-scheme:light}
 .paper.left .pz{box-shadow:inset -18px 0 22px -18px #0b1a3340}
 .paper.right .pz{box-shadow:inset 18px 0 22px -18px #0b1a3340}
@@ -215,6 +215,7 @@ body.fb .tocbtn{display:inline-block}
 .paper.cov .cover h1{font-size:58px;margin:0}
 .paper.cov .cover .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .fbBar .full{width:auto;padding:0 16px;font:500 14px Prompt,sans-serif;background:#1557d6;margin-left:8px}
+
 .fbMini{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:linear-gradient(160deg,#0b1a33,#1557d6);color:#fff;text-align:center;padding:16px;font-family:Prompt,sans-serif}
 .fbMini div{display:flex;flex-direction:column;gap:10px;align-items:center}.fbMini b{font-size:20px}.fbMini span{font-size:13px;opacity:.85}
 .fbMini button{border:0;border-radius:999px;background:#fff;color:#0b1a33;font:600 16px Prompt,sans-serif;padding:12px 22px;cursor:pointer}
@@ -709,7 +710,7 @@ function buildFlipbook(){
   const pf=new St.PageFlip(book,{width:W,height:H,size:"stretch",minWidth:240,maxWidth:1000,minHeight:300,maxHeight:1500,showCover:true,usePortrait:true,mobileScrollSupport:true,maxShadowOpacity:.45,flippingTime:850,drawShadow:true,disableFlipByClick:true});
   pf.loadFromHTML(papers);
   try{if(pf.ui)pf.ui.checkTarget=t=>!(t.closest&&t.closest("a,button,summary,details,input,label,select,textarea,.xp,.vids,.card,.pf,.q"))}catch(e){}
-  const zoom=()=>{const r=pf.getRender().getRect();stage.style.setProperty("--z",(r.pageWidth/W).toFixed(4))};
+  const zoom=()=>{let w=0;for(const p of papers){const x=p.offsetWidth;if(x>w)w=x}if(!w){try{w=pf.getRender().getRect().pageWidth}catch(e){}}if(w>0)stage.style.setProperty("--z",(w/W).toFixed(4))};
   const secOf=i=>{let s=0;secStart.forEach((st,k)=>{if(st<=i)s=k});return s};
   const sync=()=>{
     const i=pf.getCurrentPageIndex(),n=papers.length,two=pf.getOrientation()==="landscape"&&i>0&&i<n-1;
@@ -720,8 +721,8 @@ function buildFlipbook(){
     drawToc();
   };
   pf.on("flip",()=>{stopAudio();sync()});pf.on("changeOrientation",()=>{zoom();sync()});pf.on("update",zoom);
-  window.addEventListener("resize",()=>setTimeout(zoom,60));
-  zoom();
+  const zoomL=()=>{zoom();[60,300,900].forEach(t=>setTimeout(zoom,t))};window.addEventListener("resize",zoomL);window.addEventListener("orientationchange",zoomL);window.addEventListener("load",zoomL);if(window.ResizeObserver){const ro=new ResizeObserver(()=>zoom());papers.forEach(p=>ro.observe(p));ro.observe(book)}
+  zoomL();
   $("#fbPrev").addEventListener("click",()=>pf.flipPrev());$("#fbNext").addEventListener("click",()=>pf.flipNext());
   show=function(i){i=Math.max(0,Math.min(PAGES.length-1,i));pf.flip(secStart[i]);setTimeout(sync,900)};
   document.addEventListener("click",e=>{const t=e.target.closest(".paper [data-ic]");if(t)cur=+t.closest(".paper").dataset.sec},true);
