@@ -677,7 +677,7 @@ function buildFlipbook(){
   const hint=document.createElement("div");hint.className="fbHint";
   hint.textContent=narrow?"ปัดหน้ากระดาษ หรือคลิกปุ่ม ‹ › เพื่อพลิกหน้า":"ลากมุมหน้ากระดาษ คลิกปุ่ม ‹ › หรือกดลูกศรบนแป้นพิมพ์เพื่อพลิกหน้า";
   view.replaceChildren(stage,bar,hint);
-  const fit=()=>{stage.style.maxWidth=Math.max(300,Math.floor((innerHeight-165)*W/H*(narrow?1:2)))+"px"};fit();window.addEventListener("resize",fit);
+  const fit=()=>{stage.style.maxWidth=Math.max(300,Math.floor((innerHeight-165)*W/H*(view.clientWidth<700?1:2)))+"px"};fit();window.addEventListener("resize",fit);
   let depth=0;try{let w=window;while(w!==w.top&&depth<9){w=w.parent;depth++}}catch(e){depth=9}
   const embedded=window!==window.top,FULL_URL=location.href.split("#")[0];
   const goFull=()=>{const w=window.open(FULL_URL,"_blank");if(!w)location.href=FULL_URL};
